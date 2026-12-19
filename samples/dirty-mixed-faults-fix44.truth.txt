@@ -1,0 +1,105 @@
+generated 15720 messages for 3000 orders (FIX.4.4, seed 7)
+injected 103 fault(s):
+  avgpx: ORD000040 AvgPx reported as unweighted mean
+  avgpx: ORD000110 AvgPx reported as unweighted mean
+  avgpx: ORD000191 AvgPx reported as unweighted mean
+  avgpx: ORD000218 AvgPx reported as unweighted mean
+  avgpx: ORD000325 AvgPx reported as unweighted mean
+  avgpx: ORD000353 AvgPx reported as unweighted mean
+  avgpx: ORD000391 AvgPx reported as unweighted mean
+  avgpx: ORD000523 AvgPx reported as unweighted mean
+  avgpx: ORD000603 AvgPx reported as unweighted mean
+  stale: ORD000638 cancel ORD000638-C1 used OrigClOrdID=ORD000638 instead of ORD000638-R1
+  stale: ORD000734 cancel ORD000734-C1 used OrigClOrdID=ORD000734 instead of ORD000734-R1
+  avgpx: ORD000764 AvgPx reported as unweighted mean
+  stale: ORD000809 cancel ORD000809-C1 used OrigClOrdID=ORD000809 instead of ORD000809-R1
+  avgpx: ORD000810 AvgPx reported as unweighted mean
+  avgpx: ORD000828 AvgPx reported as unweighted mean
+  avgpx: ORD000848 AvgPx reported as unweighted mean
+  avgpx: ORD000950 AvgPx reported as unweighted mean
+  avgpx: ORD000957 AvgPx reported as unweighted mean
+  stale: ORD001026 cancel ORD001026-C1 used OrigClOrdID=ORD001026 instead of ORD001026-R1
+  avgpx: ORD001044 AvgPx reported as unweighted mean
+  stale: ORD001060 cancel ORD001060-C1 used OrigClOrdID=ORD001060 instead of ORD001060-R1
+  avgpx: ORD001172 AvgPx reported as unweighted mean
+  avgpx: ORD001174 AvgPx reported as unweighted mean
+  avgpx: ORD001190 AvgPx reported as unweighted mean
+  stale: ORD001241 cancel ORD001241-C1 used OrigClOrdID=ORD001241 instead of ORD001241-R1
+  stale: ORD001317 cancel ORD001317-C1 used OrigClOrdID=ORD001317 instead of ORD001317-R1
+  avgpx: ORD001477 AvgPx reported as unweighted mean
+  avgpx: ORD001624 AvgPx reported as unweighted mean
+  avgpx: ORD001671 AvgPx reported as unweighted mean
+  stale: ORD001758 cancel ORD001758-C1 used OrigClOrdID=ORD001758 instead of ORD001758-R1
+  avgpx: ORD001775 AvgPx reported as unweighted mean
+  avgpx: ORD001806 AvgPx reported as unweighted mean
+  stale: ORD001810 cancel ORD001810-C1 used OrigClOrdID=ORD001810 instead of ORD001810-R1
+  avgpx: ORD001878 AvgPx reported as unweighted mean
+  stale: ORD002088 cancel ORD002088-C1 used OrigClOrdID=ORD002088 instead of ORD002088-R1
+  avgpx: ORD002188 AvgPx reported as unweighted mean
+  avgpx: ORD002250 AvgPx reported as unweighted mean
+  avgpx: ORD002264 AvgPx reported as unweighted mean
+  avgpx: ORD002284 AvgPx reported as unweighted mean
+  stale: ORD002330 cancel ORD002330-C1 used OrigClOrdID=ORD002330 instead of ORD002330-R1
+  avgpx: ORD002358 AvgPx reported as unweighted mean
+  avgpx: ORD002372 AvgPx reported as unweighted mean
+  stale: ORD002460 cancel ORD002460-C1 used OrigClOrdID=ORD002460 instead of ORD002460-R1
+  avgpx: ORD002489 AvgPx reported as unweighted mean
+  avgpx: ORD002511 AvgPx reported as unweighted mean
+  avgpx: ORD002625 AvgPx reported as unweighted mean
+  stale: ORD002641 cancel ORD002641-C1 used OrigClOrdID=ORD002641 instead of ORD002641-R1
+  avgpx: ORD002755 AvgPx reported as unweighted mean
+  avgpx: ORD002807 AvgPx reported as unweighted mean
+  avgpx: ORD002957 AvgPx reported as unweighted mean
+  utf8: BodyLength counted in characters on EX00000021 (ORD000006)
+  gap: dropped fill EX00000067 of ORD000018
+  utf8: BodyLength counted in characters on EX00000652 (ORD000164)
+  utf8: BodyLength counted in characters on EX00000917 (ORD000229)
+  gap: dropped fill EX00001032 of ORD000254
+  gap: dropped fill EX00001209 of ORD000296
+  gap: dropped fill EX00001565 of ORD000382
+  gap: dropped fill EX00002112 of ORD000528
+  gap: dropped fill EX00002647 of ORD000656
+  gap: dropped fill EX00002791 of ORD000691
+  gap: dropped fill EX00003112 of ORD000772
+  gap: dropped fill EX00003370 of ORD000834
+  utf8: BodyLength counted in characters on EX00003556 (ORD000878)
+  gap: dropped fill EX00004387 of ORD001084
+  gap: dropped fill EX00005641 of ORD001394
+  utf8: BodyLength counted in characters on EX00005922 (ORD001464)
+  dupfill: re-sent fill EX00006226 of ORD001544 without PossDupFlag
+  gap: dropped fill EX00006455 of ORD001600
+  utf8: BodyLength counted in characters on EX00008733 (ORD002174)
+  gap: dropped fill EX00008893 of ORD002210
+  dupfill: re-sent fill EX00009019 of ORD002242 without PossDupFlag
+  dupfill: re-sent fill EX00009136 of ORD002274 without PossDupFlag
+  utf8: BodyLength counted in characters on EX00009297 (ORD002316)
+  dupfill: re-sent fill EX00009350 of ORD002329 without PossDupFlag
+  dupfill: re-sent fill EX00009556 of ORD002378 without PossDupFlag
+  dupfill: re-sent fill EX00009775 of ORD002435 without PossDupFlag
+  gap: dropped fill EX00010300 of ORD002562
+  dupfill: re-sent fill EX00011287 of ORD002805 without PossDupFlag
+  utf8: BodyLength counted in characters on EX00011294 (ORD002807)
+  gap: dropped fill EX00011464 of ORD002849
+  gap: dropped fill EX00011957 of ORD002974
+  truncated: log line 909 cut off after 209 bytes
+  truncated: log line 1898 cut off after 160 bytes
+  truncated: log line 3264 cut off after 38 bytes
+  truncated: log line 3315 cut off after 178 bytes
+  truncated: log line 4793 cut off after 38 bytes
+  truncated: log line 5552 cut off after 205 bytes
+  truncated: log line 5939 cut off after 191 bytes
+  truncated: log line 5979 cut off after 123 bytes
+  truncated: log line 7490 cut off after 95 bytes
+  truncated: log line 9580 cut off after 106 bytes
+  truncated: log line 10076 cut off after 256 bytes
+  truncated: log line 10135 cut off after 112 bytes
+  truncated: log line 10482 cut off after 142 bytes
+  truncated: log line 11178 cut off after 173 bytes
+  truncated: log line 11280 cut off after 158 bytes
+  truncated: log line 12671 cut off after 154 bytes
+  truncated: log line 14912 cut off after 55 bytes
+  truncated: log line 15087 cut off after 56 bytes
+  truncated: log line 15191 cut off after 42 bytes
+  truncated: log line 15951 cut off after 128 bytes
+  truncated: log line 16269 cut off after 230 bytes
+  truncated: log line 16352 cut off after 149 bytes

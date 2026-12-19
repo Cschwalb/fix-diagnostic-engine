@@ -1,0 +1,85 @@
+FIX session diagnosis (FIX.4.4)
+  messages   15720 (Heartbeat=30, Logout=2, ExecutionReport=12069, OrderCancelReject=13, Logon=2, NewOrderSingle=3000, OrderCancelRequest=156, OrderCancelReplaceRequest=448)
+  flows      BUYSIDE->SELLSIDE, SELLSIDE->BUYSIDE
+  orders     3000 (filled 2732, canceled 142, rejected 67, still open 59, replaced at least once 448)
+  input      16583 non-blank line(s), 15720 message(s), 474 non-FIX line(s) skipped, 447 repeated copies ignored, 22 truncated message(s), 346 message(s) with trailing text cut off, 4882 message(s) with escaped delimiters, 58 line(s) holding several messages, delimiter SOH + |
+             skipped line 1: 09:30:00.000 ERROR [risk] price band check slow (12ms) for ACME
+             skipped line 48: 09:30:02.746 java.lang.IllegalStateException: order book cache miss
+             skipped line 156: 09:30:07.638 DEBUG [router] queue depth 3
+  malformed  30
+  seq gaps   19 (19 unrecovered)
+
+Likely root causes, most likely first
+
+#1 Counterparty AvgPx calculation is wrong  [#########...........  47%]
+   45 finding(s) across 24 order(s), 45 with a matching signature; first seen line 217
+   45 AvgPx mismatch(es) while CumQty reconciles; 45 of them equal the plain mean of LastPx, so the counterparty is averaging prices without weighting by LastQty.
+     - ERROR line 217 seq 139 SELLSIDE->BUYSIDE [ORD000040]: AvgPx(6)=57.73 but the quantity-weighted average of 2 fill(s) is 57.766; it equals the plain mean of LastPx(31) values, i.e. fills are not weighted by LastQty(32)
+     - ERROR line 329 seq 221 SELLSIDE->BUYSIDE [ORD000040]: AvgPx(6)=57.753333 but the quantity-weighted average of 3 fill(s) is 57.781111; it equals the plain mean of LastPx(31) values, i.e. fills are not weighted by LastQty(32)
+     - ERROR line 1033 seq 738 SELLSIDE->BUYSIDE [ORD000191]: AvgPx(6)=41.04 but the quantity-weighted average of 2 fill(s) is 41.035; it equals the plain mean of LastPx(31) values, i.e. fills are not weighted by LastQty(32)
+     - ERROR line 1115 seq 797 SELLSIDE->BUYSIDE [ORD000191]: AvgPx(6)=41.05 but the quantity-weighted average of 3 fill(s) is 41.04; it equals the plain mean of LastPx(31) values, i.e. fills are not weighted by LastQty(32)
+     ... and 41 more
+   next: Send the counterparty one affected order with its fills: AvgPx should be sum(LastQty*LastPx)/CumQty.
+
+#2 Execution reports lost in an inbound sequence gap  [######..............  30%]
+   37 finding(s) across 21 order(s), 21 with a matching signature; first seen line 238
+   16 unrecovered gap(s) (16 message(s) never received). 18 CumQty jump(s) and 3 unanswered request(s) line up with them, which is what dropped fills/acks look like.
+     - ERROR line 277 seq 183 SELLSIDE->BUYSIDE [ORD000018]: CumQty(14)=1800 but previous CumQty(14) 700 + LastQty(32) 400 = 1100 (off by +700); seq gap 153-153 on SELLSIDE->BUYSIDE (line 238) fell between this and the order's previous report
+     - ERROR line 1436 seq 1029 SELLSIDE->BUYSIDE [ORD000254]: CumQty(14)=700 on ExecType(150)=5 (REPLACED) but the fills seen so far add up to 0 (off by +700); seq gap 962-962 on SELLSIDE->BUYSIDE (line 1345) fell between this and the order's previous report
+     - ERROR line 1835 seq 1331 SELLSIDE->BUYSIDE [ORD000296]: CumQty(14)=1700 but previous CumQty(14) 1000 + LastQty(32) 200 = 1200 (off by +500); seq gap 1274-1274 on SELLSIDE->BUYSIDE (line 1758) fell between this and the order's previous report
+     - ERROR line 2322 seq 1683 SELLSIDE->BUYSIDE [ORD000382]: CumQty(14)=5400 but previous CumQty(14) 1100 + LastQty(32) 1800 = 2900 (off by +2500); seq gap 1602-1602 on SELLSIDE->BUYSIDE (line 2211) fell between this and the order's previous report
+     ... and 33 more
+   next: Check whether a ResendRequest was sent for the gap and why the resend never arrived; then reconcile the affected orders against the counterparty's drop copy.
+
+#3 Wire encoding: BodyLength / CheckSum corruption  [##..................   9%]
+   8 finding(s) across 8 order(s), 8 with a matching signature; first seen line 94
+   8 message(s) fail BodyLength/CheckSum, all from SELLSIDE->BUYSIDE. 8 of them contain non-ASCII text and are short by exactly the extra UTF-8 bytes.
+     - ERROR line 94 seq 54 SELLSIDE->BUYSIDE [ORD000006]: ExecutionReport failed validation (1 error): BodyLength(9)=235 but the body is 237 bytes; the 2-byte gap equals the extra bytes of non-ASCII characters, so the sender is counting characters, not bytes
+     - ERROR line 837 seq 594 SELLSIDE->BUYSIDE [ORD000164]: ExecutionReport failed validation (1 error): BodyLength(9)=233 but the body is 235 bytes; the 2-byte gap equals the extra bytes of non-ASCII characters, so the sender is counting characters, not bytes
+     - ERROR line 1348 seq 966 SELLSIDE->BUYSIDE [ORD000229]: ExecutionReport failed validation (1 error): BodyLength(9)=238 but the body is 240 bytes; the 2-byte gap equals the extra bytes of non-ASCII characters, so the sender is counting characters, not bytes
+     - ERROR line 5001 seq 3630 SELLSIDE->BUYSIDE [ORD000878]: ExecutionReport failed validation (1 error): BodyLength(9)=235 but the body is 237 bytes; the 2-byte gap equals the extra bytes of non-ASCII characters, so the sender is counting characters, not bytes
+     ... and 4 more
+   next: Look at the sender's encoder: BodyLength must count bytes (UTF-8), not characters, and CheckSum is computed over the exact bytes sent.
+
+#4 Our cancel/replace chain handling (OrigClOrdID / ClOrdID)  [##..................   9%]
+   13 finding(s) across 13 order(s), 0 with a matching signature; first seen line 3806
+   13 stale OrigClOrdID, 0 unknown OrigClOrdID, 0 duplicate ClOrdID, 0 request(s) sent while another was pending. These come from our side of the session.
+     - ERROR line 3806 seq 863 BUYSIDE->SELLSIDE [ORD000638]: OrderCancelRequest OrigClOrdID(41)=ORD000638 points at a ClOrdID already superseded by a replace; the live ClOrdID is ORD000638-R1
+     - ERROR line 4255 seq 958 BUYSIDE->SELLSIDE [ORD000734]: OrderCancelRequest OrigClOrdID(41)=ORD000734 points at a ClOrdID already superseded by a replace; the live ClOrdID is ORD000734-R1
+     - ERROR line 4738 seq 1064 BUYSIDE->SELLSIDE [ORD000809]: OrderCancelRequest OrigClOrdID(41)=ORD000809 points at a ClOrdID already superseded by a replace; the live ClOrdID is ORD000809-R1
+     - ERROR line 5836 seq 1312 BUYSIDE->SELLSIDE [ORD001026]: OrderCancelRequest OrigClOrdID(41)=ORD001026 points at a ClOrdID already superseded by a replace; the live ClOrdID is ORD001026-R1
+     ... and 9 more
+   next: Fix our OMS: OrigClOrdID must always be the most recent acknowledged ClOrdID of the chain, and ClOrdIDs must be unique.
+
+#5 Counterparty re-sent messages without PossDupFlag  [#...................   5%]
+   7 finding(s) across 7 order(s), 0 with a matching signature; first seen line 8753
+   7 duplicate ExecID(s) and 0 low MsgSeqNum(s) arrived without PossDupFlag; 0 order(s) ended up overfilled or with CumQty off because of them.
+     - ERROR line 8753 seq 6352 SELLSIDE->BUYSIDE [ORD001544]: ExecID(17)=EX00006226 already seen on line 8749 (seq 6349) and PossDupFlag(43) is not set; applying it would count LastQty 1000 twice
+     - ERROR line 12357 seq 8988 SELLSIDE->BUYSIDE [ORD002242]: ExecID(17)=EX00009019 already seen on line 12342 (seq 8976) and PossDupFlag(43) is not set; applying it would count LastQty 1500 twice
+     - ERROR line 12619 seq 9180 SELLSIDE->BUYSIDE [ORD002274]: ExecID(17)=EX00009136 already seen on line 12605 (seq 9169) and PossDupFlag(43) is not set; applying it would count LastQty 700 twice
+     - ERROR line 12833 seq 9338 SELLSIDE->BUYSIDE [ORD002329]: ExecID(17)=EX00009350 already seen on line 12818 (seq 9327) and PossDupFlag(43) is not set; applying it would count LastQty 2100 twice
+     ... and 3 more
+   next: Ask the counterparty about their recovery/replay path: replayed ExecutionReports must carry PossDupFlag(43)=Y and the original MsgSeqNum. Make sure our side dedupes on ExecID.
+
+Also: The log file itself is damaged (cut-off lines)  [not a session problem; check these lines before trusting the findings around them]
+   37 finding(s) across 15 order(s), 15 with a matching signature; first seen line 909
+   22 message(s) are cut off in the log, and 15 downstream finding(s) on the same orders are explained by the data lost in those lines.
+     - ERROR line 1068 seq 763 SELLSIDE->BUYSIDE [ORD000179]: CumQty(14)=2900 but previous CumQty(14) 0 + LastQty(32) 1800 = 1800 (off by +1100); a cut-off line in the log affects this order and probably held the missing data
+     - ERROR line 1899 seq 1377 SELLSIDE->BUYSIDE: ExecutionReport for ClOrdID(11)=ORD000365 which this session never sent; tracking it from here; a cut-off line in the log affects this order and probably held the missing data
+     - ERROR line 3266 seq 2351 SELLSIDE->BUYSIDE: ExecutionReport for ClOrdID(11)=ORD000617 which this session never sent; tracking it from here; a cut-off line in the log affects this order and probably held the missing data
+     - ERROR line 3269 seq 748 BUYSIDE->SELLSIDE: MsgSeqNum(34) jumped from expected 747 to 748 on BUYSIDE->SELLSIDE: 1 message(s) missing (747); probably the cut-off line 3264 whose MsgSeqNum was lost; never resent
+     ... and 33 more
+   next: Get a clean copy of the log (or the engine's message store) before blaming either side: these findings come from lines that were cut off when the log was written or copied.
+
+All findings by type
+  ERROR     30  malformed message
+  ERROR     19  sequence gap
+  ERROR     13  stale OrigClOrdID
+  ERROR      3  report for unknown order
+  ERROR      7  duplicate ExecID
+  ERROR     27  CumQty arithmetic
+  ERROR     45  AvgPx arithmetic
+  WARN       2  request never answered
+  WARN       1  order never acknowledged
+
+wrote samples/dirty-mixed-faults-fix44.report.html

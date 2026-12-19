@@ -1,0 +1,11 @@
+[package]
+name = "fixdiag"
+version = "0.1.0"
+edition = "2021"
+description = "FIX 4.2/4.4 diagnostic engine: dictionary-driven validator, order lifecycle replay and root-cause ranking"
+license = "MIT"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
